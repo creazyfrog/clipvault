@@ -72,13 +72,11 @@ Hover over any item and copy it in a different case — instantly:
 **Steps:**
 1. Download the `.dmg` for your Mac from the link above
 2. Open the DMG → drag **ClipVault** to **Applications**
-3. First launch only — run this in Terminal to bypass Gatekeeper:
-   ```bash
-   xattr -cr /Applications/ClipVault.app
-   ```
-4. Open ClipVault from Applications — look for **📋** in your menu bar
+3. **Right-click** (or Control+click) ClipVault in Applications → click **"Open"**
+4. A dialog appears saying it's from an unidentified developer → click **"Open"** again
+5. Look for **📋** in your menu bar — ClipVault is running!
 
-> **Why the Terminal step?** ClipVault is not yet signed with an Apple Developer certificate. This one-time command tells macOS you trust it.
+> **Why the right-click step?** ClipVault is not yet signed with an Apple Developer certificate ($99/year). This one-time right-click tells macOS you trust it. You'll never need to do it again.
 
 ### Option 2 — Build from Source (For developers)
 
