@@ -89,7 +89,6 @@ function createWindow() {
     show: false,
     frame: false,
     resizable: false,
-    alwaysOnTop: true,
     skipTaskbar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -97,6 +96,11 @@ function createWindow() {
       nodeIntegration: false,
     },
   })
+
+  // Make window float over full-screen apps and stay on the current Space
+  // 'torn-off-menu' level is high enough to overlay full-screen macOS apps
+  win.setAlwaysOnTop(true, 'torn-off-menu')
+  win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })
 
   const devUrl = process.env.VITE_DEV_SERVER_URL
   if (devUrl) {
