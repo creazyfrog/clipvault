@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipVault — Architecture Diagram</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f0f17;
+      color: #e8e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #9494a8;
+      font-size: 14px;
+      margin-bottom: 50px;
+    }
+
+    .diagram {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* ── Layer label ── */
+    .layer-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    .layer-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      transform: rotate(180deg);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #5e5e72;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      border-right: 1px solid #2a2a38;
+    }
+
+    .layer-content {
+      flex: 1;
+      padding: 24px 24px 24px 28px;
+      border-bottom: 1px solid #2a2a38;
+    }
+
+    .layer-wrap:last-child .layer-content { border-bottom: none; }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #9494a8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    /* ── Boxes ── */
+    .row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    .box {
+      border-radius: 12px;
+      padding: 16px 18px;
+      border: 1px solid;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .box-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .box-desc {
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: #9494a8;
+    }
+
+    .box-desc code {
+      font-family: 'SF Mono', Menlo, monospace;
+      font-size: 10.5px;
+      background: rgba(255,255,255,0.06);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #c8c8e0;
+    }
+
+    .tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Colors */
+    .purple { background: rgba(124,106,247,0.1); border-color: rgba(124,106,247,0.35); }
+    .purple .box-title { color: #9b8ff9; }
+    .purple .tag { background: rgba(124,106,247,0.2); color: #9b8ff9; }
+
+    .blue { background: rgba(97,175,239,0.08); border-color: rgba(97,175,239,0.3); }
+    .blue .box-title { color: #61afef; }
+    .blue .tag { background: rgba(97,175,239,0.15); color: #61afef; }
+
+    .green { background: rgba(86,182,194,0.08); border-color: rgba(86,182,194,0.3); }
+    .green .box-title { color: #56b6c2; }
+    .green .tag { background: rgba(86,182,194,0.15); color: #56b6c2; }
+
+    .yellow { background: rgba(229,192,123,0.08); border-color: rgba(229,192,123,0.3); }
+    .yellow .box-title { color: #e5c07b; }
+    .yellow .tag { background: rgba(229,192,123,0.15); color: #e5c07b; }
+
+    .red { background: rgba(224,108,117,0.08); border-color: rgba(224,108,117,0.3); }
+    .red .box-title { color: #e06c75; }
+    .red .tag { background: rgba(224,108,117,0.15); color: #e06c75; }
+
+    .gray { background: rgba(148,148,168,0.08); border-color: rgba(148,148,168,0.25); }
+    .gray .box-title { color: #c8c8e0; }
+    .gray .tag { background: rgba(148,148,168,0.15); color: #9494a8; }
+
+    /* ── Arrow between layers ── */
+    .arrow-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0;
+      gap: 60px;
+    }
+
+    .arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .arrow-line {
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(to bottom, #3a3a52, #7c6af7);
+    }
+
+    .arrow-head {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid #7c6af7;
+    }
+
+    .arrow-label {
+      font-size: 10px;
+      color: #5e5e72;
+      text-align: center;
+      margin-top: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .arrow-both .arrow-line {
+      background: linear-gradient(to bottom, #7c6af7, #9b8ff9);
+      position: relative;
+    }
+
+    /* ── IPC section ── */
+    .ipc-bridge {
+      background: rgba(124,106,247,0.06);
+      border: 1px dashed rgba(124,106,247,0.4);
+      border-radius: 12px;
+      padding: 14px 20px;
+      text-align: center;
+      margin: 0 60px;
+    }
+
+    .ipc-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7c6af7;
+      margin-bottom: 4px;
+    }
+
+    .ipc-desc {
+      font-size: 11px;
+      color: #5e5e72;
+    }
+
+    .ipc-tags {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ipc-tag {
+      font-size: 10px;
+      font-family: 'SF Mono', Menlo, monospace;
+      background: rgba(124,106,247,0.15);
+      color: #9b8ff9;
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    /* ── Flow arrows (horizontal) ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .flow-box {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #2a2a38;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 11px;
+      color: #9494a8;
+      white-space: nowrap;
+    }
+
+    .flow-arrow {
+      color: #5e5e72;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    /* ── OS Layer ── */
+    .os-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .os-pill {
+      background: rgba(148,148,168,0.08);
+      border: 1px solid #2a2a38;
+      border-radius: 20px;
+      padding: 7px 16px;
+      font-size: 11.5px;
+      color: #9494a8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .os-pill span { font-size: 14px; }
+
+    /* ── Legend ── */
+    .legend {
+      max-width: 980px;
+      margin: 36px auto 0;
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 20px 24px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid #2a2a38;
+      border-radius: 12px;
+    }
+
+    .legend-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #5e5e72;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      width: 100%;
+      margin-bottom: 4px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #9494a8;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Data flow section ── */
+    .flow-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #c8c8e0;
+      margin-bottom: 14px;
+    }
+
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flow-step {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #2a2a38;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 11.5px;
+      text-align: center;
+    }
+
+    .flow-step-num {
+      font-size: 10px;
+      color: #7c6af7;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .flow-step-text { color: #c8c8e0; }
+    .flow-step-sub { color: #5e5e72; font-size: 10px; margin-top: 2px; }
+
+    .flow-sep {
+      color: #3a3a52;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📋 ClipVault</h1>
+  <p class="subtitle">Application Architecture — Electron + React</p>
+
+  <div class="diagram">
+
+    <!-- ══ USER LAYER ══════════════════════════════════════════════ -->
+    <div class="layer-wrap">
+      <div class="layer-label" style="color:#56b6c2; border-color:#1a2e30;">User</div>
+      <div class="layer-content">
+        <div class="section-title">User Interactions</div>
+        <div class="row">
+          <div class="box green">
+            <div class="box-title"><span>🖱️</span> Click Tray Icon <span class="tag">Trigger</span></div>
+            <div class="box-desc">User clicks 📋 in the macOS menu bar to open/close the panel</div>
+          </div>
+          <div class="box green">
+            <div class="box-title"><span>⌨️</span> Global Shortcut <span class="tag">Trigger</span></div>
+            <div class="box-desc">Press <code>⌘ + Shift + V</code> from anywhere to toggle ClipVault</div>
+          </div>
+          <div class="box green">
+            <div class="box-title"><span>📄</span> Copy Anything <span class="tag">Passive</span></div>
+            <div class="box-desc">User copies text anywhere on macOS — ClipVault captures it automatically every 500ms</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-row">
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+        <div class="arrow-label">Events</div>
+      </div>
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+        <div class="arrow-label">Shortcut</div>
+      </div>
+      <div class="arrow">
+        <div class="arrow-line"></div>
+        <div class="arrow-head"></div>
+        <div class="arrow-label">Poll 500ms</div>
+      </div>
+    </div>
+
+    <!-- ══ MAIN PROCESS ════════════════════════════════════════════ -->
+    <div class="layer-wrap">
+      <div class="layer-label" style="color:#9b8ff9; border-color:#2a2040;">Main Process</div>
+      <div class="layer-content">
+        <div class="section-title">Electron Main Process — Node.js (electron/main.js)</div>
+        <div class="row">
+          <div class="box purple">
+            <div class="box-title"><span>📌</span> Tray <span class="tag">electron.Tray</span></div>
+            <div class="box-desc">Creates 📋 icon in macOS menu bar. Handles click to show/hide window. Positions window below icon.</div>
+          </div>
+          <div class="box purple">
+            <div class="box-title"><span>🔍</span> Clipboard Monitor <span class="tag">setInterval</span></div>
+            <div class="box-desc">Polls <code>clipboard.readText()</code> every <code>500ms</code>. Detects changes, deduplicates, detects type (text/url/code).</div>
+          </div>
+          <div class="box purple">
+            <div class="box-title"><span>⌨️</span> Global Shortcut <span class="tag">globalShortcut</span></div>
+            <div class="box-desc">Registers <code>⌘+Shift+V</code> system-wide. Works even when ClipVault is not focused.</div>
+          </div>
+          <div class="box purple">
+            <div class="box-title"><span>💾</span> Persistence <span class="tag">fs.writeFileSync</span></div>
+            <div class="box-desc">Saves history, pinned, snippets to <code>clipvault-data.json</code> in macOS userData. Loads on startup.</div>
+          </div>
+          <div class="box purple">
+            <div class="box-title"><span>🪟</span> BrowserWindow <span class="tag">electron.BrowserWindow</span></div>
+            <div class="box-desc">Frameless 420×580 window. Floats over full-screen apps via <code>torn-off-menu</code> level. Hides on blur.</div>
+          </div>
+        </div>
+
+        <!-- IPC -->
+        <div style="margin-top:16px;">
+          <div class="ipc-bridge">
+            <div class="ipc-title">⚡ IPC Handlers (ipcMain.handle)</div>
+            <div class="ipc-desc">Main process listens for calls from the renderer and responds with data</div>
+            <div class="ipc-tags">
+              <span class="ipc-tag">get-all-data</span>
+              <span class="ipc-tag">copy-to-clipboard</span>
+              <span class="ipc-tag">pin-item</span>
+              <span class="ipc-tag">unpin-item</span>
+              <span class="ipc-tag">delete-history-item</span>
+              <span class="ipc-tag">clear-history</span>
+              <span class="ipc-tag">add-snippet</span>
+              <span class="ipc-tag">delete-snippet</span>
+              <span class="ipc-tag">transform-text</span>
+              <span class="ipc-tag">hide-window</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-row">
+      <div class="arrow">
+        <div class="arrow-line" style="background: linear-gradient(to bottom, #7c6af7, #9b8ff9);"></div>
+        <div class="arrow-head"></div>
+        <div class="arrow-label">contextBridge<br/>preload.js</div>
+      </div>
+    </div>
+
+    <!-- ══ PRELOAD BRIDGE ══════════════════════════════════════════ -->
+    <div class="layer-wrap">
+      <div class="layer-label" style="color:#e5c07b; border-color:#2e2810;">Bridge</div>
+      <div class="layer-content">
+        <div class="section-title">Preload Script — Security Bridge (electron/preload.js)</div>
+        <div class="row">
+          <div class="box yellow" style="flex:2; min-width:300px;">
+            <div class="box-title"><span>🔐</span> contextBridge <span class="tag">Security Layer</span></div>
+            <div class="box-desc">
+              Exposes a safe <code>window.pb</code> API to React. React cannot access Node.js directly — it can only call whitelisted functions defined here.<br/><br/>
+              <code>window.pb.getAllData()</code> → ipcRenderer.invoke('get-all-data')<br/>
+              <code>window.pb.copyToClipboard()</code> → ipcRenderer.invoke('copy-to-clipboard')<br/>
+              <code>window.pb.onHistoryUpdated()</code> → ipcRenderer.on('history-updated')
+            </div>
+          </div>
+          <div class="box yellow" style="flex:1;">
+            <div class="box-title"><span>🛡️</span> Why this exists <span class="tag">Safety</span></div>
+            <div class="box-desc">
+              Prevents XSS attacks from accessing the filesystem or OS. Only explicitly exposed functions are available to the UI layer.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-row">
+      <div class="arrow">
+        <div class="arrow-line" style="background: linear-gradient(to bottom, #e5c07b, #61afef);"></div>
+        <div class="arrow-head"></div>
+        <div class="arrow-label">window.pb API</div>
+      </div>
+    </div>
+
+    <!-- ══ RENDERER / REACT ════════════════════════════════════════ -->
+    <div class="layer-wrap">
+      <div class="layer-label" style="color:#61afef; border-color:#101828;">Renderer</div>
+      <div class="layer-content">
+        <div class="section-title">React Renderer Process — UI (src/)</div>
+        <div class="row">
+          <div class="box blue">
+            <div class="box-title"><span>🏠</span> App.jsx <span class="tag">Root</span></div>
+            <div class="box-desc">Manages global state (history, pinned, snippets). Handles tab switching, search filtering, toast notifications.</div>
+          </div>
+          <div class="box blue">
+            <div class="box-title"><span>🕐</span> History.jsx <span class="tag">Tab</span></div>
+            <div class="box-desc">Displays clipboard history list. Shows item count. Clear all button. Passes items to ItemCard.</div>
+          </div>
+          <div class="box blue">
+            <div class="box-title"><span>📌</span> Pinned.jsx <span class="tag">Tab</span></div>
+            <div class="box-desc">Displays pinned items that persist forever. Unpin action sends to main via IPC.</div>
+          </div>
+          <div class="box blue">
+            <div class="box-title"><span>✂️</span> Snippets.jsx <span class="tag">Tab</span></div>
+            <div class="box-desc">Shows saved templates. Add form with title + content. Delete action via IPC.</div>
+          </div>
+          <div class="box blue">
+            <div class="box-title"><span>🃏</span> ItemCard.jsx <span class="tag">Component</span></div>
+            <div class="box-desc">Reusable card. Shows content preview, type badge, timestamp. Hover reveals: copy, pin, delete, 6 text transforms.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-row">
+      <div class="arrow">
+        <div class="arrow-line" style="background: linear-gradient(to bottom, #61afef, #56b6c2);"></div>
+        <div class="arrow-head"></div>
+        <div class="arrow-label">Vite Build → dist/</div>
+      </div>
+    </div>
+
+    <!-- ══ BUILD & DISTRIBUTION ════════════════════════════════════ -->
+    <div class="layer-wrap">
+      <div class="layer-label" style="color:#56b6c2; border-color:#0d2224;">Build</div>
+      <div class="layer-content">
+        <div class="section-title">Build & Distribution</div>
+        <div class="row">
+          <div class="box green">
+            <div class="box-title"><span>⚡</span> Vite <span class="tag">Bundler</span></div>
+            <div class="box-desc">Compiles JSX → JS, bundles React app into <code>dist/</code>. Used by Electron in production via <code>loadFile(dist/index.html)</code>.</div>
+          </div>
+          <div class="box green">
+            <div class="box-title"><span>📦</span> electron-builder <span class="tag">Packager</span></div>
+            <div class="box-desc">Packages Electron + Node.js + dist/ + assets into a macOS <code>.dmg</code> installer. Builds both arm64 (M1/M2) and x64 (Intel).</div>
+          </div>
+          <div class="box green">
+            <div class="box-title"><span>💿</span> DMG Output <span class="tag">Installer</span></div>
+            <div class="box-desc"><code>ClipVault-arm64.dmg</code> → Apple Silicon<br/><code>ClipVault.dmg</code> → Intel Mac<br/>User drags app to /Applications.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Arrow -->
+    <div class="arrow-row">
+      <div class="arrow">
+        <div class="arrow-line" style="background: linear-gradient(to bottom, #56b6c2, #5e5e72);"></div>
+        <div class="arrow-head"></div>
+        <div class="arrow-label">System APIs</div>
+      </div>
+    </div>
+
+    <!-- ══ macOS LAYER ══════════════════════════════════════════════ -->
+    <div class="layer-wrap">
+      <div class="layer-label" style="color:#5e5e72; border-color:#1e1e28;">macOS</div>
+      <div class="layer-content">
+        <div class="section-title">macOS APIs Used</div>
+        <div class="os-row">
+          <div class="os-pill"><span>📋</span> Clipboard API</div>
+          <div class="os-pill"><span>🔔</span> Menu Bar / Tray</div>
+          <div class="os-pill"><span>⌨️</span> Global Shortcuts</div>
+          <div class="os-pill"><span>🗂️</span> App userData Storage</div>
+          <div class="os-pill"><span>🖥️</span> Screen / Display API</div>
+          <div class="os-pill"><span>🪟</span> Window Management</div>
+          <div class="os-pill"><span>🔒</span> Gatekeeper / Code Signing</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══ DATA FLOW ════════════════════════════════════════════════ -->
+  <div style="max-width:980px; margin: 36px auto 0;">
+    <div style="padding: 24px; background: rgba(255,255,255,0.02); border: 1px solid #2a2a38; border-radius: 12px;">
+      <div class="flow-title">🔄 Clipboard Capture Data Flow</div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-num">① macOS</div>
+          <div class="flow-step-text">User copies text</div>
+          <div class="flow-step-sub">⌘+C anywhere</div>
+        </div>
+        <div class="flow-sep">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">② Monitor</div>
+          <div class="flow-step-text">Polls every 500ms</div>
+          <div class="flow-step-sub">clipboard.readText()</div>
+        </div>
+        <div class="flow-sep">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">③ Detect</div>
+          <div class="flow-step-text">Detects type</div>
+          <div class="flow-step-sub">text / url / code</div>
+        </div>
+        <div class="flow-sep">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">④ Dedupe</div>
+          <div class="flow-step-text">Remove duplicates</div>
+          <div class="flow-step-sub">filter + unshift</div>
+        </div>
+        <div class="flow-sep">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">⑤ Save</div>
+          <div class="flow-step-text">Write to disk</div>
+          <div class="flow-step-sub">clipvault-data.json</div>
+        </div>
+        <div class="flow-sep">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">⑥ Push</div>
+          <div class="flow-step-text">Notify renderer</div>
+          <div class="flow-step-sub">ipcMain → React</div>
+        </div>
+        <div class="flow-sep">→</div>
+        <div class="flow-step">
+          <div class="flow-step-num">⑦ UI</div>
+          <div class="flow-step-text">List updates live</div>
+          <div class="flow-step-sub">setHistory(data)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LEGEND ═══════════════════════════════════════════════════ -->
+  <div class="legend">
+    <div class="legend-title">Legend</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#56b6c2;"></div> User / macOS Layer</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#9b8ff9;"></div> Electron Main Process (Node.js)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#e5c07b;"></div> Preload Security Bridge</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#61afef;"></div> React Renderer (UI)</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#56b6c2;"></div> Build & Distribution</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#5e5e72;"></div> macOS System APIs</div>
+  </div>
+
+  <p style="text-align:center; color:#3a3a52; font-size:11px; margin-top:30px; padding-bottom:20px;">
+    ClipVault — github.com/creazyfrog/clipvault
+  </p>
+
+</body>
+</html>
