@@ -2,7 +2,7 @@
   "name": "clipvault",
   "version": "1.0.0",
   "description": "A lightweight clipboard manager for macOS — history, pinned items, snippets and text transforms",
-  "author": "Rohit Sharma <rohitcse.gec@gmail.com>",
+  "author": "Rohit Sharma",
   "license": "MIT",
   "homepage": "https://github.com/yourusername/clipvault",
   "repository": {
