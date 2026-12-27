@@ -60,17 +60,35 @@ Hover over any item and copy it in a different case — instantly:
 
 ## Installation
 
-### Download (macOS)
-1. Go to [Releases](../../releases)
-2. Download the `.dmg` for your Mac:
-   - `ClipVault-arm64.dmg` → Apple Silicon (M1, M2, M3)
-   - `ClipVault.dmg` → Intel Mac
-3. Open the DMG → drag **ClipVault** to **Applications**
-4. First launch only — run this in Terminal to bypass Gatekeeper:
+### Option 1 — Download DMG (Recommended for most users)
+
+👉 **[Download from Releases](https://github.com/creazyfrog/clipvault/releases/latest)**
+
+| File | For |
+|------|-----|
+| `ClipVault-1.0.0-arm64.dmg` | Apple Silicon (M1, M2, M3) |
+| `ClipVault-1.0.0.dmg` | Intel Mac |
+
+**Steps:**
+1. Download the `.dmg` for your Mac from the link above
+2. Open the DMG → drag **ClipVault** to **Applications**
+3. First launch only — run this in Terminal to bypass Gatekeeper:
    ```bash
    xattr -cr /Applications/ClipVault.app
    ```
-5. Open ClipVault from Applications — look for **📋** in your menu bar
+4. Open ClipVault from Applications — look for **📋** in your menu bar
+
+> **Why the Terminal step?** ClipVault is not yet signed with an Apple Developer certificate. This one-time command tells macOS you trust it.
+
+### Option 2 — Build from Source (For developers)
+
+```bash
+git clone https://github.com/creazyfrog/clipvault.git
+cd clipvault
+npm install
+npm run dev       # run in development mode
+npm run build     # build your own DMG
+```
 
 ---
 
