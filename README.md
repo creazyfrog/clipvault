@@ -4,7 +4,17 @@
 
 ClipVault lives in your menu bar and silently saves everything you copy. Search your history, pin important items, save permanent snippets, and transform text — all with a single keyboard shortcut.
 
-![ClipVault screenshot](assets/screenshot.png)
+---
+
+## Preview
+
+<div align="center">
+  <img src="assets/screenshots/app-icon.png" alt="ClipVault App Icon" width="160" />
+  <br/><br/>
+  <img src="assets/screenshots/app-ui.png" alt="ClipVault UI — History Tab" width="420" />
+  <br/>
+  <sub>ClipVault lives in your menu bar. Click the icon to open the panel.</sub>
+</div>
 
 ---
 
